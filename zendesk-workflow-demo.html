@@ -1,0 +1,2496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Support Email → Zendesk Workflow Experience</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --accent: #03363d; /* Zendesk deep teal */
+      --accent-bright: #1f73b7;
+      --accent-soft: #e6f2f8;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --blue: #1d4ed8;
+      --blue-bg: #dbeafe;
+      --purple: #6d28d9;
+      --purple-bg: #ede9fe;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    body.dark {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-muted: #141414;
+      --border: #262626;
+      --border-strong: #404040;
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-subtle: #94a3b8;
+      --accent-soft: #1e3a5f;
+    }
+
+    body.dark .step-node.completed {
+      border-color: #166534;
+      background: #052e16;
+    }
+
+    body.dark .panel-subdesc {
+      background: #141414;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.5px;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 550;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--surface-muted); border-color: #94a3b8; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent-bright);
+      color: #fff;
+      border-color: var(--accent-bright);
+    }
+    .btn-primary:hover:not(:disabled) { background: #175c94; border-color: #175c94; }
+
+    .btn-toggle.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-bright);
+      color: var(--accent-bright);
+    }
+
+    /* Pipeline Stepper */
+    .pipeline-wrap {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+
+    .pipeline-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .step-counter {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .nav-buttons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kbd-hint {
+      font-size: 11.5px;
+      color: var(--text-subtle);
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(120px, 1fr));
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .step-node {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      border-radius: 10px;
+      padding: 9px 11px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .step-node:hover { border-color: #94a3b8; background: var(--surface); }
+
+    .step-node.completed {
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+    }
+
+    .step-node.active {
+      border-color: var(--accent-bright);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 2px rgba(31, 115, 183, 0.15);
+    }
+
+    .step-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-subtle);
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .step-node.active .step-num { color: var(--accent-bright); }
+    .step-node.completed .step-num { color: var(--green); }
+
+    .step-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-sub {
+      font-size: 11px;
+      color: var(--text-subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main Split Workspace */
+    .workspace {
+      flex: 1;
+      padding: 16px 20px 24px;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 16px;
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1024px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .workspace.single-col {
+      grid-template-columns: 1fr;
+      max-width: 1040px;
+    }
+
+    .panel.hidden { display: none; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 520px;
+    }
+
+    .panel-header {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-subdesc {
+      padding: 8px 16px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      white-space: pre-line;
+    }
+
+    .panel-subdesc.hidden { display: none; }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .panel-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .panel-body {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    /* Apple Mail Window Mockup */
+    .apple-mail-win {
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      background: #ffffff;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .am-toolbar {
+      background: #f6f6f7;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .am-toolbar-left, .am-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #6b7280;
+    }
+
+    .am-lights {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: 6px;
+    }
+
+    .am-light {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .am-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      color: #6b7280;
+      opacity: 0.85;
+    }
+
+    .am-icon-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .am-thread {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      background: #ffffff;
+    }
+
+    .am-msg {
+      padding: 14px 16px 18px;
+      background: #ffffff;
+    }
+
+    .am-msg + .am-msg {
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .am-msg.latest {
+      background: #ffffff;
+    }
+
+    .am-msg.from-system {
+      background: #fbfcfe;
+    }
+
+    .am-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .am-sender-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .am-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #8e8e93;
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .am-sender-name {
+      font-size: 13px;
+      font-weight: 650;
+      color: #111827;
+      line-height: 1.3;
+    }
+
+    .am-subject-line {
+      font-size: 12.5px;
+      font-weight: 450;
+      color: #1f2937;
+      line-height: 1.35;
+    }
+
+    .am-to-line {
+      font-size: 12px;
+      color: #6b7280;
+      line-height: 1.35;
+    }
+
+    .am-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: #9ca3af;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .am-mailbox {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .am-divider-wrap {
+      position: relative;
+      margin: 14px 0 16px;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: center;
+    }
+
+    .am-mini-actions {
+      position: relative;
+      top: -10px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 2px 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: #9ca3af;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .am-mini-actions svg {
+      width: 12px;
+      height: 12px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .am-body {
+      font-size: 13px;
+      color: #111827;
+      line-height: 1.55;
+      white-space: pre-line;
+      padding-left: 2px;
+    }
+
+    .am-details-link {
+      font-size: 11.5px;
+      color: #0066cc;
+      text-align: right;
+      margin-top: 2px;
+    }
+
+    /* Calcite / Apple Auto-Ack Email Layout */
+    .calcite-body {
+      padding: 26px 20px 18px;
+      text-align: center;
+      color: #1d1d1f;
+    }
+
+    .calcite-apple-logo {
+      width: 28px;
+      height: 34px;
+      margin: 0 auto 22px;
+      color: #333336;
+    }
+
+    .calcite-heading {
+      font-size: 21px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: #1d1d1f;
+      margin-bottom: 22px;
+    }
+
+    .calcite-sub {
+      font-size: 12.5px;
+      color: #424245;
+      margin-bottom: 24px;
+    }
+
+    .calcite-meta-line {
+      font-size: 12.5px;
+      color: #1d1d1f;
+      margin-bottom: 14px;
+    }
+
+    .calcite-meta-line strong {
+      font-weight: 650;
+    }
+
+    .calcite-link {
+      color: #0066cc;
+    }
+
+    .calcite-brand-footer {
+      margin-top: 26px;
+      margin-bottom: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12.5px;
+      color: #424245;
+    }
+
+    .calcite-bottom-rule {
+      border-top: 1px solid #e5e7eb;
+      margin: 14px -16px 0;
+      padding: 12px 16px 0;
+      text-align: left;
+      font-size: 11.5px;
+      color: #86868b;
+    }
+
+    .email-callout {
+      margin-top: 14px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      border: 1px dashed var(--border-strong);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Zendesk Queue View (Unassigned HD tickets) */
+    .zd-queue-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #ffffff;
+      color: #2f3941;
+      font-size: 13px;
+    }
+
+    .zd-queue-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .zd-queue-title {
+      font-size: 19px;
+      font-weight: 500;
+      color: #2f3941;
+      letter-spacing: -0.01em;
+    }
+
+    .zd-queue-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .zd-q-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border: 1px solid #d8dcde;
+      border-radius: 4px;
+      background: #ffffff;
+      color: #1f73b7;
+      font-size: 12.5px;
+      font-weight: 550;
+    }
+
+    .zd-q-play {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #1f73b7;
+      font-size: 12.5px;
+      font-weight: 550;
+      padding: 5px 6px;
+    }
+
+    .zd-q-meta {
+      font-size: 12px;
+      color: #68737d;
+      margin-top: 2px;
+    }
+
+    .zd-q-meta strong {
+      color: #2f3941;
+      font-weight: 650;
+      margin-right: 8px;
+    }
+
+    .zd-q-table-wrap {
+      overflow-x: auto;
+      border-top: 1px solid #e9ebed;
+    }
+
+    .zd-q-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+
+    .zd-q-table th {
+      padding: 10px 8px;
+      font-weight: 650;
+      color: #2f3941;
+      border-bottom: 1px solid #d8dcde;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+
+    .zd-q-table td {
+      padding: 11px 8px;
+      border-bottom: 1px solid #e9ebed;
+      color: #2f3941;
+      vertical-align: middle;
+    }
+
+    .zd-q-checkbox {
+      width: 14px;
+      height: 14px;
+      border: 1.5px solid #c2c8cc;
+      border-radius: 3px;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .zd-q-status-new {
+      display: inline-block;
+      background: #ffb057;
+      color: #703b00;
+      font-weight: 600;
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .zd-q-sla {
+      display: inline-block;
+      background: #e67e22;
+      color: #ffffff;
+      font-weight: 650;
+      font-size: 11.5px;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    /* Zendesk Agent Workspace Detail Layout (Step 3) */
+    .zd-aw {
+      border: 1px solid #d8dcde;
+      border-radius: 8px;
+      background: #ffffff;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      font-size: 12.5px;
+      color: #2f3941;
+    }
+
+    .zd-aw-topbar {
+      background: #f8f9f9;
+      border-bottom: 1px solid #d8dcde;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .zd-aw-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .zd-aw-open-pill {
+      background: #d93f4c;
+      color: #ffffff;
+      font-weight: 650;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .zd-aw-body {
+      display: grid;
+      grid-template-columns: 225px 1fr;
+      min-height: 460px;
+    }
+
+    @media (max-width: 760px) {
+      .zd-aw-body { grid-template-columns: 1fr; }
+    }
+
+    .zd-aw-left {
+      background: #f8f9f9;
+      border-right: 1px solid #d8dcde;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .zd-aw-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 650;
+      color: #2f3941;
+      margin-bottom: 3px;
+    }
+
+    .zd-aw-link {
+      color: #1f73b7;
+      font-weight: 500;
+      font-size: 11.5px;
+    }
+
+    .zd-aw-select {
+      background: #ffffff;
+      border: 1px solid #d8dcde;
+      border-radius: 4px;
+      padding: 5px 8px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #2f3941;
+    }
+
+    .zd-aw-tags-box {
+      background: #ffffff;
+      border: 1px solid #d8dcde;
+      border-radius: 4px;
+      padding: 5px 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .zd-aw-tag {
+      background: #e9ebed;
+      color: #2f3941;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .zd-aw-right {
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+    }
+
+    .zd-aw-conv-head {
+      padding: 12px 16px 10px;
+      border-bottom: 1px solid #e9ebed;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .zd-aw-stream {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .zd-aw-msg-inbound {
+      background: #edf8f7;
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .zd-aw-msg-agent {
+      background: #f4f5f6;
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .zd-aw-msg-meta {
+      font-size: 11.5px;
+      color: #68737d;
+      margin-bottom: 6px;
+    }
+
+    .zd-aw-composer {
+      border-top: 1px solid #1f73b7;
+      border-left: 1px solid #1f73b7;
+      border-right: 1px solid #1f73b7;
+      border-bottom: 1px solid #1f73b7;
+      margin: 0 12px 12px;
+      border-radius: 6px;
+      background: #ffffff;
+    }
+
+    .zd-aw-comp-head {
+      padding: 7px 12px;
+      border-bottom: 1px solid #e9ebed;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #2f3941;
+    }
+
+    .zd-aw-comp-body {
+      min-height: 54px;
+      padding: 10px 12px;
+      position: relative;
+      color: #68737d;
+      font-size: 12px;
+    }
+
+    .zd-aw-comp-foot {
+      padding: 6px 12px;
+      border-top: 1px solid #f0f2f4;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #87929d;
+      font-size: 12px;
+    }
+
+    /* Zendesk Workspace Mockup */
+    .zd-shell {
+      display: grid;
+      grid-template-columns: 205px 1fr;
+      gap: 14px;
+      flex: 1;
+    }
+
+    @media (max-width: 720px) {
+      .zd-shell { grid-template-columns: 1fr; }
+    }
+
+    .zd-sidebar {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+
+    .zd-field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 3px;
+    }
+
+    .zd-val {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 650;
+    }
+
+    .pill-new { background: var(--amber-bg); color: var(--amber); }
+    .pill-open { background: var(--red-bg); color: var(--red); }
+    .pill-pending { background: var(--blue-bg); color: var(--blue); }
+    .pill-solved { background: var(--green-bg); color: var(--green); }
+    .pill-auto { background: var(--purple-bg); color: var(--purple); }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .tag {
+      background: #e2e8f0;
+      color: #334155;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .zd-main {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .zd-ticket-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .zd-ticket-id {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      background: var(--bg);
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .zd-events {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .zd-event {
+      border-radius: 10px;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .zd-event.public {
+      background: var(--surface);
+      border-left: 3px solid var(--accent-bright);
+    }
+
+    .zd-event.internal {
+      background: #fffbeb;
+      border-color: #fde68a;
+      border-left: 3px solid #d97706;
+    }
+
+    .zd-event.trigger {
+      background: #f5f3ff;
+      border-color: #ddd6fe;
+      border-left: 3px solid var(--purple);
+      font-size: 12.5px;
+    }
+
+    .zd-event-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .zd-event-body {
+      color: var(--text);
+      white-space: pre-line;
+    }
+
+    .sla-box {
+      margin-top: auto;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    /* Presenter Notes Drawer */
+    .presenter-bar {
+      max-width: 1520px;
+      width: calc(100% - 40px);
+      margin: 0 auto 20px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .presenter-bar.hidden { display: none; }
+
+    .presenter-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #38bdf8;
+      margin-bottom: 4px;
+    }
+
+    .presenter-text {
+      font-size: 13.5px;
+      color: #e2e8f0;
+    }
+
+    .empty-state {
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--text-subtle);
+      font-size: 13px;
+      margin: auto 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge" style="background:#000000; color:#ffffff;">
+        <svg width="16" height="20" viewBox="0 0 384 512" fill="currentColor"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
+      </div>
+      <div>
+        <h1>Production Technology Zendesk Support Workflow</h1>
+        <p style="font-size:13.5px; line-height:1.45;">Application Stakeholder walkthrough demo<br>Featuring end-to-end customer and internal agent facing views</p>
+        <p style="margin-top:10px; font-size:12.5px;">Last updated: 12/7/26</p>
+      </div>
+    </div>
+
+    <div class="controls" style="flex-direction:column; align-items:flex-end; gap:12px;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="btn" id="themeToggleBtn" title="Toggle Light/Dark Mode">🌙 Dark Mode</button>
+        <button class="btn" id="resetBtn">Reset Workflow</button>
+      </div>
+      <span style="font-size:12px; color:var(--text-muted);">
+        For any questions, contact <a href="mailto:jeff_wilson3@apple.com" style="color:var(--accent-bright); text-decoration:none; font-weight:550;">Jeff Wilson</a>
+      </span>
+    </div>
+  </header>
+
+  <!-- Pipeline Stepper -->
+  <section class="pipeline-wrap">
+    <div class="pipeline-header">
+      <div class="step-counter" id="stepCounter">Step 1 of 6</div>
+      <div class="segmented" id="viewToggle" role="group" aria-label="Perspective">
+        <button class="active" data-view="customer">End User / Customer</button>
+        <button data-view="agent">Agent / Zendesk</button>
+        <button data-view="both">Both Views</button>
+      </div>
+      <div class="nav-buttons">
+        <span class="kbd-hint">Tip: Use ← / → arrow keys to toggle through stages</span>
+        <button class="btn" id="prevBtn">← Previous</button>
+        <button class="btn btn-primary" id="nextBtn">Next Step →</button>
+      </div>
+    </div>
+    <div class="pipeline" id="pipeline"></div>
+  </section>
+
+  <!-- Main Dual View -->
+  <main class="workspace" id="workspace">
+    <!-- Left: End User Email -->
+    <section class="panel" id="customerSection">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span class="dot" style="background:#1f73b7;"></span>
+          End-User View (Email Inbox)
+        </div>
+        <span class="panel-badge" id="userBadge">Customer Perspective</span>
+      </div>
+      <div class="panel-subdesc hidden" id="userSubdesc"></div>
+      <div class="panel-body" id="userPanel"></div>
+    </section>
+
+    <!-- Right: Zendesk System -->
+    <section class="panel" id="agentSection">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span class="dot" style="background:#03363d;"></span>
+          Agent / Stakeholder View (Zendesk UI)
+        </div>
+        <span class="panel-badge" id="zdBadge">System &amp; Agent View</span>
+      </div>
+      <div class="panel-subdesc hidden" id="agentSubdesc"></div>
+      <div class="panel-body" id="zdPanel"></div>
+    </section>
+  </main>
+
+  <script>
+    const SCENARIOS = {
+      standard: {
+        name: "Sample Support Request Flow",
+        subject: "Android passes appeared invalid at last night's event",
+        ticketId: "#4821",
+        requester: { name: "Steven Fray", email: "steven.fray@partner.com", initials: "SF", color: "#2563eb" },
+        steps: [
+          {
+            short: "End User sends email",
+            sub: "support@apple.studio",
+            userDesc: "End user sends initial support ticket via email.",
+            composeReply: {
+              to: "support@apple.studio",
+              subject: "Android passes appeared invalid at last night's event",
+              from: "Steven Fray – steven.fray@partner.com",
+              replyBody: "Hi Team - we had an event last night and the Android passes all appeared invalid. Also attaching previews of what they should appear as. Can you please advise? Thank you."
+            },
+            notes: "Stage 1: Steven Fray is composing an email with attachments to support@apple.studio. He doesn't need to log into a portal or learn a new tool—he just emails us like normal.",
+            emails: [
+              {
+                from: "Steven Fray", addr: "steven.fray@partner.com", time: "10:02 AM", initials: "SF", color: "#2563eb",
+                body: "Hi Team - we had an event last night and the Android passes all appeared invalid. Also attaching previews of what they should appear as. Can you please advise? Thank you."
+              }
+            ],
+            zd: {
+              empty: "Once email is sent, it transmits the kick off flow to Zendesk which will trigger the auto-response to the end user.\n\nClick 'Next Step →' to see Zendesk ingest the email and create Ticket #4821."
+            }
+          },
+          {
+            short: "Auto Response & Ingestion",
+            sub: "Ticket #4821 created",
+            userDesc: "The End User receives this auto response from Application Support ProdTech Zendesk. Each time a ticket is initially submitted by a user, they will receive this separate auto-response first.",
+            agentDesc: "The newly filed support ticket appears in the Unassigned ticket queue for an agent to take or assign.",
+            notes: "Stage 2: Zendesk receives Steven's email at support@apple.studio, creates Ticket #4821, and immediately sends back the branded Calcite auto-acknowledgment email.",
+            emails: [
+              {
+                calciteAck: true,
+                from: "tv Production Technology",
+                addr: "support@apple.studio",
+                time: "10:02 AM",
+                initials: "T",
+                color: "#8e8e93",
+                system: true,
+                latest: true,
+                subjectOverride: "We've received your help request.",
+                toOverride: "Steven Fray",
+                replyTo: "tv Production Technology",
+                ticketNum: "4821",
+                receivedDate: "December 7, 2026"
+              }
+            ],
+            zd: {
+              queueView: true,
+              queueTitle: "Unassigned HD tickets",
+              status: "New",
+              subject: "Android passes appeared invalid at last night's event",
+              requester: "Steven Fray",
+              requested: "1 minute ago",
+              updated: "1 minute ago",
+              sla: "2m",
+              priority: "Normal"
+            }
+          },
+          {
+            short: "Initial agent response",
+            sub: "Agent replies via Zendesk",
+            agentDesc: "This is how the agent sees the ticket and responds from their end. Any response made under Public reply will be sent to every individual or group on the ticket.",
+            notes: "Stage 3: Jordan Vance picks up Ticket #4821 and sends an initial response. Steven receives it as a clean, threaded email from Application Support with his original message quoted below.",
+            emails: [
+              {
+                zdThreadItem: true,
+                isPlaceholderAvatar: true,
+                from: "Jordan Vance (Application Support)",
+                time: "Dec 7, 2026, 10:18AM PST",
+                initials: "JV",
+                color: "#2f3941",
+                body: "Hello Steven,\n\nThanks for contacting support, I am looping in our Passes engineering team to take a look into this issue for you.\n\nIf you don't mind me asking, do you recall the Event ID for last night's event?\n\nWarm Regards,\ntv | Production Technology"
+              },
+              {
+                zdThreadItem: true,
+                isPlaceholderAvatar: true,
+                from: "Steven Fray",
+                time: "Dec 7, 2026, 10:02AM PST",
+                initials: "SF",
+                color: "#e5e7eb",
+                body: "Hi Team - we had an event last night and the Android passes all appeared invalid. Also attaching previews of what they should appear as. Can you please advise? Thank you.",
+                zdFooterMeta: {
+                  ticketNum: "4821",
+                  status: "Open",
+                  requester: "Steven Fray",
+                  ccs: "-",
+                  followers: "Michelle Limpe",
+                  group: "Help Desk"
+                }
+              }
+            ],
+            zd: {
+              agentWorkspace: true,
+              highlightPublicReply: true,
+              org: "Apple",
+              requester: "Steven Fray",
+              status: "Open",
+              ticketNum: "#4821",
+              brand: "Application Support",
+              assignee: "Help Desk/Jordan Vance",
+              follower: "Michelle Limpe",
+              form: "Passes & Wallet",
+              tags: ["android_passes", "event_issue", "new_notify"],
+              categoryLabel: "Passes | Issue Category*",
+              categoryVal: "Invalid / Validation",
+              checkboxLabel: "Is there a related JIRA?",
+              platformLabel: "Passes | Platform",
+              platformVal: "Android",
+              subject: "Android passes appeared invalid at last night's event",
+              inboundTo: "tv Production Technology",
+              inboundBody: "Hi Team - we had an event last night and the Android passes all appeared invalid. Also attaching previews of what they should appear as. Can you please advise? Thank you.",
+              agentName: "Jordan Vance",
+              agentTime: "Dec 7 10:18 am",
+              agentTo: "Steven Fray, ATV_Support_Help",
+              agentBody: "Hello Steven,\n\nThanks for contacting support, I am looping in our Passes engineering team to take a look into this issue for you.\n\nIf you don't mind me asking, do you recall the Event ID for last night's event?\n\nWarm Regards,\ntv | Production Technology"
+            }
+          },
+          {
+            short: "Agent Triage & Reply",
+            sub: "Pending customer reply",
+            userDesc: "The End User responds to the support ticket by simply replying directly from their email inbox.",
+            composeReply: {
+              to: "tv Production Technology",
+              subject: "Re: (4821) Android passes appeared invalid at last night's event",
+              from: "Steven Fray – steven.fray@partner.com",
+              replyBody: "Event ID is EVT-2026-1206. Appreciate the quick help!",
+              quoteHeader: "On Dec 7, 2026, at 10:18 AM, Jordan Vance (tv Production Technology) <support@apple.studio> wrote:"
+            },
+            notes: "Stage 4: Jordan Vance updates the ticket status to Pending while waiting on Steven's Event ID. Steven replies with the Event ID, and both views stay in sync.",
+            emails: [
+              {
+                zdThreadItem: true,
+                isPlaceholderAvatar: true,
+                from: "Steven Fray",
+                time: "Dec 7, 2026, 10:26AM PST",
+                initials: "SF",
+                color: "#e5e7eb",
+                body: "Event ID is EVT-2026-1206. Appreciate the quick help!"
+              },
+              {
+                zdThreadItem: true,
+                isPlaceholderAvatar: true,
+                from: "Jordan Vance (Application Support)",
+                time: "Dec 7, 2026, 10:18AM PST",
+                initials: "JV",
+                color: "#2f3941",
+                body: "Hello Steven,\n\nThanks for contacting support, I am looping in our Passes engineering team to take a look into this issue for you.\n\nIf you don't mind me asking, do you recall the Event ID for last night's event?\n\nWarm Regards,\ntv | Production Technology"
+              },
+              {
+                zdThreadItem: true,
+                isPlaceholderAvatar: true,
+                from: "Steven Fray",
+                time: "Dec 7, 2026, 10:02AM PST",
+                initials: "SF",
+                color: "#e5e7eb",
+                body: "Hi Team - we had an event last night and the Android passes all appeared invalid. Also attaching previews of what they should appear as. Can you please advise? Thank you.",
+                zdFooterMeta: {
+                  ticketNum: "4821",
+                  status: "Open",
+                  requester: "Steven Fray",
+                  ccs: "-",
+                  followers: "Michelle Limpe",
+                  group: "Help Desk"
+                }
+              }
+            ],
+            zd: {
+              agentWorkspace: true,
+              org: "Apple",
+              requester: "Steven Fray",
+              status: "Open",
+              ticketNum: "#4821",
+              brand: "Application Support",
+              assignee: "Help Desk/Jordan Vance",
+              follower: "Michelle Limpe",
+              form: "Passes & Wallet",
+              tags: ["android_passes", "event_issue", "macro_pass_triage"],
+              categoryLabel: "Passes | Issue Category*",
+              categoryVal: "Invalid / Validation",
+              checkboxLabel: "Is there a related JIRA?",
+              platformLabel: "Passes | Platform",
+              platformVal: "Android",
+              subject: "Android passes appeared invalid at last night's event",
+              inboundTo: "tv Production Technology",
+              inboundBody: "Hi Team - we had an event last night and the Android passes all appeared invalid. Also attaching previews of what they should appear as. Can you please advise? Thank you.",
+              agentName: "Jordan Vance",
+              agentTime: "Dec 7 10:18 am",
+              agentTo: "Steven Fray, ATV_Support_Help",
+              agentBody: "Hello Steven,\n\nThanks for contacting support, I am looping in our Passes engineering team to take a look into this issue for you.\n\nIf you don't mind me asking, do you recall the Event ID for last night's event?\n\nWarm Regards,\ntv | Production Technology",
+              customerReplyTime: "Dec 7 10:26 am",
+              customerReplyBody: "Event ID is EVT-2026-1206. Appreciate the quick help!"
+            }
+          },
+          {
+            short: "Escalation to ATT Tier 2",
+            sub: "App Support: ATT Tier 2",
+            userDesc: "The end user will always see ticket messages via the same support email chain regardless of which user responds on the ticket. They are not notified when tickets are escalated or change owners.",
+            agentDesc: "Once Help Desk determines the ticket should be escalated, the Agent will update the Assignee to the ATT Tier 2 group which will notify each stakeholder within the group via email.\n\nThe members of the group are determined separately and this can be updated whenever necessary.",
+            notes: "Stage 5: The ticket is escalated to App Support: ATT Tier 2. Brian Strasburger picks it up, updates the signing key for EVT-2026-1206, and replies to Steven.",
+            emails: [
+              {
+                zdThreadItem: true,
+                isPlaceholderAvatar: true,
+                from: "Brian Strasburger (Application Support)",
+                time: "Dec 7, 2026, 10:30AM PST",
+                initials: "BS",
+                color: "#2f3941",
+                body: "Thanks for providing the key, Steven. Working on a quick fix with the dev team. I’ll reach out once I have an update."
+              },
+              {
+                zdThreadItem: true,
+                isPlaceholderAvatar: true,
+                from: "Steven Fray",
+                time: "Dec 7, 2026, 10:26AM PST",
+                initials: "SF",
+                color: "#e5e7eb",
+                body: "Event ID is EVT-2026-1206. Appreciate the quick help!"
+              },
+              {
+                zdThreadItem: true,
+                isPlaceholderAvatar: true,
+                from: "Jordan Vance (Application Support)",
+                time: "Dec 7, 2026, 10:18AM PST",
+                initials: "JV",
+                color: "#2f3941",
+                body: "Hello Steven,\n\nThanks for contacting support, I am looping in our Passes engineering team to take a look into this issue for you.\n\nIf you don't mind me asking, do you recall the Event ID for last night's event?\n\nWarm Regards,\ntv | Production Technology"
+              },
+              {
+                zdThreadItem: true,
+                isPlaceholderAvatar: true,
+                from: "Steven Fray",
+                time: "Dec 7, 2026, 10:02AM PST",
+                initials: "SF",
+                color: "#e5e7eb",
+                body: "Hi Team - we had an event last night and the Android passes all appeared invalid. Also attaching previews of what they should appear as. Can you please advise? Thank you.",
+                zdFooterMeta: {
+                  ticketNum: "4821",
+                  status: "Open",
+                  requester: "Steven Fray",
+                  ccs: "-",
+                  followers: "Michelle Limpe, Jordan Vance, Brian Strasburger",
+                  group: "App Support: ATT Tier 2"
+                }
+              }
+            ],
+            zd: {
+              agentWorkspace: true,
+              org: "Apple",
+              requester: "Steven Fray",
+              status: "Open",
+              ticketNum: "#4821",
+              brand: "Application Support",
+              assignee: "App Support: ATT Tier 2",
+              follower: "Michelle Limpe, Brian Strasburger",
+              form: "Passes & Wallet",
+              tags: ["android_passes", "event_issue", "att_tier2_escalated"],
+              categoryLabel: "Passes | Issue Category*",
+              categoryVal: "Invalid / Validation",
+              checkboxLabel: "Is there a related JIRA?",
+              platformLabel: "Passes | Platform",
+              platformVal: "Android",
+              subject: "Android passes appeared invalid at last night's event",
+              inboundTo: "tv Production Technology",
+              inboundBody: "Hi Team - we had an event last night and the Android passes all appeared invalid. Also attaching previews of what they should appear as. Can you please advise? Thank you.",
+              agentName: "Jordan Vance",
+              agentTime: "Dec 7 10:18 am",
+              agentTo: "Steven Fray, ATV_Support_Help",
+              agentBody: "Hello Steven,\n\nThanks for contacting support, I am looping in our Passes engineering team to take a look into this issue for you.\n\nIf you don't mind me asking, do you recall the Event ID for last night's event?\n\nWarm Regards,\ntv | Production Technology",
+              customerReplyTime: "Dec 7 10:26 am",
+              customerReplyBody: "Event ID is EVT-2026-1206. Appreciate the quick help!",
+              secondAgentName: "Brian Strasburger",
+              secondAgentInitials: "BS",
+              secondAgentTime: "Dec 7 10:30 am",
+              secondAgentBody: "Thanks for providing the key, Steven. Working on a quick fix with the dev team. I’ll reach out once I have an update."
+            }
+          },
+          {
+            short: "Solved Ticket",
+            sub: "Resolution + Close Ticket",
+            agentDesc: "Once Tier 2 has completed work within the ticket, they will update the status to Solved\n\nInternal notes, highlighted in orange, can be added to the ticket when necessary that are only seen within Zendesk and live in the ticket for legacy/historical purposes. Internal notes are never visible to the end user.",
+            notes: "Stage 6: Steven confirms the passes are working, and Brian Strasburger marks Ticket #4821 as Solved, closing out the thread.",
+            emails: [
+              {
+                zdThreadItem: true,
+                isPlaceholderAvatar: true,
+                from: "Brian Strasburger (Application Support)",
+                time: "Dec 7, 2026, 11:25AM PST",
+                initials: "BS",
+                color: "#2f3941",
+                body: "Hi Steven,\n\nWe've resolved the issue. You should be able to use the Android passes now.\n\nPlease reach out if you have any further issues.\n\nBest,\nBrian"
+              },
+              {
+                zdThreadItem: true,
+                isPlaceholderAvatar: true,
+                from: "Steven Fray",
+                time: "Dec 7, 2026, 10:32AM PST",
+                initials: "SF",
+                color: "#e5e7eb",
+                body: "thank you, much appreciated!"
+              },
+              {
+                zdThreadItem: true,
+                isPlaceholderAvatar: true,
+                from: "Brian Strasburger (Application Support)",
+                time: "Dec 7, 2026, 10:30AM PST",
+                initials: "BS",
+                color: "#2f3941",
+                body: "Thanks for providing the key, Steven. Working on a quick fix with the dev team. I’ll reach out once I have an update."
+              },
+              {
+                zdThreadItem: true,
+                isPlaceholderAvatar: true,
+                from: "Steven Fray",
+                time: "Dec 7, 2026, 10:26AM PST",
+                initials: "SF",
+                color: "#e5e7eb",
+                body: "Event ID is EVT-2026-1206. Appreciate the quick help!"
+              },
+              {
+                zdThreadItem: true,
+                isPlaceholderAvatar: true,
+                from: "Jordan Vance (Application Support)",
+                time: "Dec 7, 2026, 10:18AM PST",
+                initials: "JV",
+                color: "#2f3941",
+                body: "Hello Steven,\n\nThanks for contacting support, I am looping in our Passes engineering team to take a look into this issue for you.\n\nIf you don't mind me asking, do you recall the Event ID for last night's event?\n\nWarm Regards,\ntv | Production Technology"
+              },
+              {
+                zdThreadItem: true,
+                isPlaceholderAvatar: true,
+                from: "Steven Fray",
+                time: "Dec 7, 2026, 10:02AM PST",
+                initials: "SF",
+                color: "#e5e7eb",
+                body: "Hi Team - we had an event last night and the Android passes all appeared invalid. Also attaching previews of what they should appear as. Can you please advise? Thank you.",
+                zdFooterMeta: {
+                  ticketNum: "4821",
+                  status: "Solved",
+                  requester: "Steven Fray",
+                  ccs: "-",
+                  followers: "Michelle Limpe, Jordan Vance, Brian Strasburger",
+                  group: "App Support: ATT Tier 2"
+                }
+              }
+            ],
+            zd: {
+              agentWorkspace: true,
+              org: "Apple",
+              requester: "Steven Fray",
+              status: "Solved",
+              ticketNum: "#4821",
+              brand: "Application Support",
+              assignee: "App Support: ATT Tier 2",
+              follower: "Michelle Limpe, Brian Strasburger",
+              form: "Passes & Wallet",
+              tags: ["android_passes", "event_issue", "att_tier2_escalated", "resolved"],
+              categoryLabel: "Passes | Issue Category*",
+              categoryVal: "Invalid / Validation",
+              checkboxLabel: "Is there a related JIRA?",
+              platformLabel: "Passes | Platform",
+              platformVal: "Android",
+              subject: "Android passes appeared invalid at last night's event",
+              inboundTo: "tv Production Technology",
+              inboundBody: "Hi Team - we had an event last night and the Android passes all appeared invalid. Also attaching previews of what they should appear as. Can you please advise? Thank you.",
+              agentName: "Jordan Vance",
+              agentTime: "Dec 7 10:18 am",
+              agentTo: "Steven Fray, ATV_Support_Help",
+              agentBody: "Hello Steven,\n\nThanks for contacting support, I am looping in our Passes engineering team to take a look into this issue for you.\n\nIf you don't mind me asking, do you recall the Event ID for last night's event?\n\nWarm Regards,\ntv | Production Technology",
+              customerReplyTime: "Dec 7 10:26 am",
+              customerReplyBody: "Event ID is EVT-2026-1206. Appreciate the quick help!",
+              secondAgentName: "Brian Strasburger",
+              secondAgentInitials: "BS",
+              secondAgentTime: "Dec 7 10:30 am",
+              secondAgentBody: "Thanks for providing the key, Steven. Working on a quick fix with the dev team. I’ll reach out once I have an update.",
+              extraThread: [
+                { type: "inbound", name: "Steven Fray", time: "Dec 7 10:32 am", body: "thank you, much appreciated!" },
+                { type: "agent", name: "Brian Strasburger", initials: "BS", time: "Dec 7 11:25 am", body: "Hi Steven,\n\nWe've resolved the issue. You should be able to use the Android passes now.\n\nPlease reach out if you have any further issues.\n\nBest,\nBrian" },
+                { type: "internal", name: "Brian Strasburger", initials: "BS", time: "less than a minute ago", bullets: [
+                  "Dev team confirmed the issue was a bug and a fix was deployed immediately",
+                  "User can now access without disruption",
+                  "No further action required"
+                ] }
+              ],
+              internalComposer: true
+            }
+          }
+        ]
+      },
+
+      urgent: {
+        name: "Urgent / Escalated",
+        subject: "URGENT: Production SSO login failing for all users",
+        ticketId: "#4829",
+        requester: { name: "Devon Brooks", email: "dbrooks@globex.io", initials: "DB", color: "#dc2626" },
+        steps: [
+          {
+            short: "User Sends Email",
+            sub: "High-urgency keywords",
+            notes: "Stage 1: A customer emails about a production outage. Notice how Zendesk will detect urgency keywords and VIP account status automatically.",
+            emails: [
+              {
+                from: "Devon Brooks", addr: "dbrooks@globex.io", time: "2:10 PM", initials: "DB", color: "#dc2626",
+                body: "URGENT — None of our 200+ employees can log in via SSO right now. Getting a 500 SAML error. Please help immediately!"
+              }
+            ],
+            zd: { empty: "Inbound urgent email detected...\n\nClick 'Next Step →' to see how Zendesk prioritizes and escalates this automatically." }
+          },
+          {
+            short: "Email → Ticket",
+            sub: "VIP & Priority check",
+            notes: "Stage 2: Zendesk creates Ticket #4829 and immediately flags it as Urgent based on the subject line and organization SLA tier.",
+            emails: [
+              {
+                from: "Devon Brooks", addr: "dbrooks@globex.io", time: "2:10 PM", initials: "DB", color: "#dc2626",
+                body: "URGENT — None of our 200+ employees can log in via SSO right now. Getting a 500 SAML error. Please help immediately!"
+              }
+            ],
+            zd: {
+              status: "New", statusClass: "pill-new",
+              assignee: "Unassigned", group: "Tier 2 · Technical Escalations", priority: "Urgent",
+              tags: ["vip_account", "sso_outage", "urgent_keyword"],
+              sla: "Urgent First Reply Target: 15m (14m left)",
+              events: [
+                { type: "trigger", title: "Trigger · Urgent Priority & VIP Routing", time: "2:10 PM",
+                  body: "Detected 'URGENT' + 'SSO' → Set Priority: Urgent. Routed directly to Tier 2 Technical Escalations." }
+              ]
+            }
+          },
+          {
+            short: "Auto-Reply & Page",
+            sub: "Slack alert + 15m SLA",
+            notes: "Stage 3: Zendesk sends a tailored urgent acknowledgment to Devon AND fires a webhook/Slack alert to the on-call engineer so nothing sits unseen in an inbox.",
+            emails: [
+              {
+                from: "Support Team (Automated)", addr: "support@company.com", time: "2:10 PM", initials: "ZD", color: "#03363d", system: true, latest: true,
+                body: "Hi Devon,\n\nWe've flagged ticket #4829 as URGENT and paged our on-call Technical Escalations engineer. Expect a live update within 15 minutes.",
+                callout: "Simultaneously, Zendesk posted an alert in #incident-triage on Slack."
+              }
+            ],
+            zd: {
+              status: "New", statusClass: "pill-new",
+              assignee: "On-Call Queue", group: "Tier 2 · Technical Escalations", priority: "Urgent",
+              tags: ["vip_account", "sso_outage", "slack_paged"],
+              sla: "Urgent First Reply Target: 15m (14m left)",
+              events: [
+                { type: "trigger", title: "Webhook · Slack #incident-triage", time: "2:10 PM",
+                  body: "Posted alert: [URGENT #4829] Globex.io reporting 500 SAML SSO error." },
+                { type: "trigger", title: "Trigger · Urgent Auto-Ack", time: "2:10 PM",
+                  body: "Sent 15-minute SLA confirmation to dbrooks@globex.io." }
+              ]
+            }
+          },
+          {
+            short: "Engineer Triage",
+            sub: "Live investigation",
+            notes: "Stage 4: The on-call engineer claims the ticket within 6 minutes, coordinates internally via Internal Notes, and updates Devon.",
+            emails: [
+              {
+                from: "Priya Nair · Escalations", addr: "support@company.com", time: "2:16 PM", initials: "PN", color: "#7c3aed", latest: true,
+                body: "Hi Devon,\n\nI'm Priya from Escalations. We see the SAML certificate mismatch on our IdP edge node and are rolling back the config now. I'll update you in 10 minutes."
+              }
+            ],
+            zd: {
+              status: "Open", statusClass: "pill-open",
+              assignee: "Priya Nair", group: "Tier 2 · Technical Escalations", priority: "Urgent",
+              tags: ["vip_account", "sso_outage", "incident_402"],
+              sla: "First Reply SLA: Met in 6m ✓",
+              events: [
+                { type: "internal", title: "Internal Note · Priya Nair", time: "2:14 PM",
+                  body: "Linked to Jira INC-402. Rolling back IdP metadata change." },
+                { type: "public", title: "Public Reply · Priya Nair", time: "2:16 PM",
+                  body: "We see the SAML certificate mismatch and are rolling back the config now." }
+              ]
+            }
+          },
+          {
+            short: "Fix Verified",
+            sub: "Customer confirms",
+            notes: "Stage 5: Priya deploys the fix and asks Devon to verify. Devon replies confirming logins are working.",
+            emails: [
+              {
+                from: "Devon Brooks", addr: "dbrooks@globex.io", time: "2:29 PM", initials: "DB", color: "#dc2626", latest: true,
+                body: "Confirmed — all users are able to log in again. Thanks for the fast response!"
+              }
+            ],
+            zd: {
+              status: "Open", statusClass: "pill-open",
+              assignee: "Priya Nair", group: "Tier 2 · Technical Escalations", priority: "Urgent",
+              tags: ["vip_account", "sso_outage", "incident_402"],
+              sla: "Next Reply Target: 15m",
+              events: [
+                { type: "public", title: "Devon Brooks (Requester)", time: "2:29 PM",
+                  body: "Confirmed — all users are able to log in again. Thanks for the fast response!" }
+              ]
+            }
+          },
+          {
+            short: "Solved & Post-Mortem",
+            sub: "Closed in 22m",
+            notes: "Stage 6: Ticket is marked Solved with full audit trail, SLA compliance logged, and root-cause tags attached for leadership reporting.",
+            emails: [
+              {
+                from: "Priya Nair · Escalations", addr: "support@company.com", time: "2:32 PM", initials: "PN", color: "#7c3aed", latest: true,
+                body: "Glad to hear it, Devon! I'm marking #4829 as solved. We'll share a brief root-cause summary with your account manager tomorrow."
+              }
+            ],
+            zd: {
+              status: "Solved", statusClass: "pill-solved",
+              assignee: "Priya Nair", group: "Tier 2 · Technical Escalations", priority: "Urgent",
+              tags: ["vip_account", "sso_outage", "root_cause_idp"],
+              sla: "Resolved in 22m · 100% SLA Met ✓",
+              events: [
+                { type: "public", title: "Public Reply · Priya Nair", time: "2:32 PM",
+                  body: "Marking #4829 as solved. Root-cause summary will follow tomorrow." },
+                { type: "trigger", title: "Analytics · SLA & Incident Logged", time: "2:32 PM",
+                  body: "Ticket #4829 closed with Urgent SLA met (6m first reply / 22m resolution)." }
+              ]
+            }
+          }
+        ]
+      },
+
+      deflect: {
+        name: "Auto-Deflected (FAQ)",
+        subject: "How do I reset my two-factor authentication?",
+        ticketId: "#4833",
+        requester: { name: "Samir Patel", email: "samir@partner.org", initials: "SP", color: "#0284c7" },
+        steps: [
+          {
+            short: "User Sends Email",
+            sub: "Common how-to question",
+            notes: "Stage 1: A user emails a common self-service question. Let's see how Zendesk can resolve this without requiring agent time.",
+            emails: [
+              {
+                from: "Samir Patel", addr: "samir@partner.org", time: "3:40 PM", initials: "SP", color: "#0284c7",
+                body: "Hi, I got a new phone and need to reset my two-factor authentication (2FA). How do I do that?"
+              }
+            ],
+            zd: { empty: "Inbound email received...\n\nClick 'Next Step →' to see Zendesk's Knowledge Base auto-suggestion." }
+          },
+          {
+            short: "Email → Ticket",
+            sub: "Intent detected",
+            notes: "Stage 2: Zendesk creates Ticket #4833 and detects the '2FA reset' intent.",
+            emails: [
+              {
+                from: "Samir Patel", addr: "samir@partner.org", time: "3:40 PM", initials: "SP", color: "#0284c7",
+                body: "Hi, I got a new phone and need to reset my two-factor authentication (2FA). How do I do that?"
+              }
+            ],
+            zd: {
+              status: "New", statusClass: "pill-new",
+              assignee: "Unassigned", group: "Tier 1 Support", priority: "Low",
+              tags: ["email_inbound", "2fa_reset", "kb_match_high"],
+              sla: "Auto-Responder Active",
+              events: [
+                { type: "trigger", title: "AI / Intent Detection", time: "3:40 PM",
+                  body: "Detected intent: '2FA Reset' (96% confidence). Matched Help Center article #104." }
+              ]
+            }
+          },
+          {
+            short: "Smart Auto-Reply",
+            sub: "Suggests KB Article",
+            notes: "Stage 3: Instead of a generic 'we got your email', Zendesk sends the exact step-by-step Help Center article with a button asking if it solved their issue.",
+            emails: [
+              {
+                from: "Support Team (Automated)", addr: "support@company.com", time: "3:40 PM", initials: "ZD", color: "#03363d", system: true, latest: true,
+                body: "Hi Samir,\n\nWe received your request (#4833). While an agent is available if you still need help, this guide usually resolves 2FA resets right away:\n\n📄 Article: Resetting Two-Factor Authentication on a New Device\n1. Go to Account Settings → Security\n2. Click 'Reset 2FA' using your backup code\n\n[ ✓ Yes, this solved my issue ]   [ ✗ No, I still need help ]",
+                callout: "If Samir clicks 'Yes', the ticket auto-solves with zero agent touch!"
+              }
+            ],
+            zd: {
+              status: "Pending", statusClass: "pill-pending",
+              assignee: "Automation", group: "Tier 1 Support", priority: "Low",
+              tags: ["email_inbound", "2fa_reset", "kb_suggested"],
+              sla: "Waiting on user article feedback",
+              events: [
+                { type: "trigger", title: "Trigger · Knowledge Base Auto-Reply", time: "3:40 PM",
+                  body: "Sent Help Center article #104 to samir@partner.org." }
+              ]
+            }
+          },
+          {
+            short: "User Confirms",
+            sub: "1-click self-service",
+            notes: "Stage 4: Samir clicks 'Yes, this solved my issue' right from his email.",
+            emails: [
+              {
+                from: "Samir Patel", addr: "samir@partner.org", time: "3:43 PM", initials: "SP", color: "#0284c7", latest: true,
+                body: "Clicked: [ ✓ Yes, this solved my issue ]\n\n\"That worked, thank you!\""
+              }
+            ],
+            zd: {
+              status: "Solved", statusClass: "pill-solved",
+              assignee: "Automation", group: "Tier 1 Support", priority: "Low",
+              tags: ["2fa_reset", "self_service_deflected"],
+              sla: "Resolved in 3m · 0 Agent Touches",
+              events: [
+                { type: "trigger", title: "System · Deflection Confirmed", time: "3:43 PM",
+                  body: "User confirmed article #104 solved their request. Ticket marked Solved automatically." }
+              ]
+            }
+          },
+          {
+            short: "Queue Saved",
+            sub: "No agent needed",
+            notes: "Stage 5: The ticket never clutters an agent's queue, freeing the team to focus on complex issues like Maya's CSV export or Devon's outage.",
+            emails: [
+              {
+                from: "Support Team (Automated)", addr: "support@company.com", time: "3:43 PM", initials: "ZD", color: "#03363d", system: true, latest: true,
+                body: "Great! Ticket #4833 is now closed. Reach out anytime if you need anything else."
+              }
+            ],
+            zd: {
+              status: "Solved", statusClass: "pill-solved",
+              assignee: "Automation", group: "Tier 1 Support", priority: "Low",
+              tags: ["2fa_reset", "self_service_deflected"],
+              sla: "Deflection Rate Metric: +1 ✓",
+              events: [
+                { type: "trigger", title: "Analytics · Deflection Logged", time: "3:43 PM",
+                  body: "Logged as successful self-service deflection in Zendesk Explore." }
+              ]
+            }
+          },
+          {
+            short: "Reporting Ready",
+            sub: "Explore Dashboard",
+            notes: "Stage 6: Leadership sees deflection rates, top FAQ topics, and time saved alongside agent-handled tickets.",
+            emails: [
+              {
+                from: "Support Team (Automated)", addr: "support@company.com", time: "3:43 PM", initials: "ZD", color: "#03363d", system: true,
+                body: "Great! Ticket #4833 is now closed. Reach out anytime if you need anything else."
+              }
+            ],
+            zd: {
+              status: "Solved", statusClass: "pill-solved",
+              assignee: "Automation", group: "Tier 1 Support", priority: "Low",
+              tags: ["2fa_reset", "self_service_deflected"],
+              sla: "Resolution: 3m · CSAT: Self-Served",
+              events: [
+                { type: "trigger", title: "Dashboard · Weekly Deflection Summary", time: "3:43 PM",
+                  body: "Ticket #4833 included in 'Deflected via Help Center' KPI." }
+              ]
+            }
+          }
+        ]
+      }
+    };
+
+    let currentScenarioKey = "standard";
+    let currentStep = 0;
+    let showNotes = true;
+    let currentView = "customer";
+
+    const pipelineEl = document.getElementById("pipeline");
+    const workspaceEl = document.getElementById("workspace");
+    const customerSection = document.getElementById("customerSection");
+    const agentSection = document.getElementById("agentSection");
+    const userSubdesc = document.getElementById("userSubdesc");
+    const agentSubdesc = document.getElementById("agentSubdesc");
+    const userPanel = document.getElementById("userPanel");
+    const zdPanel = document.getElementById("zdPanel");
+    const stepCounter = document.getElementById("stepCounter");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function applyView() {
+      customerSection.classList.toggle("hidden", currentView === "agent");
+      agentSection.classList.toggle("hidden", currentView === "customer");
+      workspaceEl.classList.toggle("single-col", currentView !== "both");
+    }
+
+    function render() {
+      applyView();
+      const scenario = SCENARIOS[currentScenarioKey];
+      const steps = scenario.steps;
+      const step = steps[currentStep];
+
+      // Step counter & nav buttons
+      stepCounter.textContent = `${scenario.name} · Stage ${currentStep + 1} of ${steps.length}`;
+      prevBtn.disabled = currentStep === 0;
+      nextBtn.disabled = currentStep === steps.length - 1;
+      nextBtn.textContent = currentStep === steps.length - 1 ? "End of Flow ✓" : "Next Step →";
+
+      // Pipeline nodes
+      pipelineEl.innerHTML = steps.map((s, idx) => {
+        const cls = idx === currentStep ? "active" : (idx < currentStep ? "completed" : "");
+        const check = idx < currentStep ? "✓" : `${idx + 1}`;
+        return `
+          <button class="step-node ${cls}" onclick="goToStep(${idx})">
+            <div class="step-num"><span>Stage ${idx + 1}</span><span>${check}</span></div>
+            <div class="step-title">${s.short}</div>
+            <div class="step-sub">${s.sub}</div>
+          </button>
+        `;
+      }).join("");
+
+      // Left Panel: Apple Mail Window Mockup
+      if (step.userDesc) {
+        userSubdesc.textContent = step.userDesc;
+        userSubdesc.classList.remove("hidden");
+      } else {
+        userSubdesc.classList.add("hidden");
+      }
+      const targetAddr = currentScenarioKey === "standard" ? "support@apple.studio" : "support@company.com";
+      const appleSvg = (size = 14) => `<svg width="${Math.round(size * 0.75)}" height="${size}" viewBox="0 0 384 512" fill="currentColor" style="display:inline-block; vertical-align:-2px;"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>`;
+
+      const emailsHtml = step.emails.map(em => {
+        if (em.calciteAck) {
+          return `
+          <div class="am-msg">
+            <div class="am-head">
+              <div class="am-sender-row">
+                <div class="am-avatar" style="background:#8e8e93;">${em.initials}</div>
+                <div>
+                  <div class="am-sender-name">${appleSvg(12)} ${em.from}</div>
+                  <div class="am-subject-line">${em.subjectOverride}</div>
+                  <div class="am-to-line">To: ${em.toOverride}</div>
+                  <div class="am-to-line">Reply-To: ${appleSvg(11)} ${em.replyTo}</div>
+                </div>
+              </div>
+              <div>
+                <div class="am-meta-right">
+                  <span class="am-mailbox">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+                    Inbox - Mail@Apple
+                  </span>
+                  <span>${em.time}</span>
+                </div>
+                <div class="am-details-link">Details</div>
+              </div>
+            </div>
+
+            <div style="border-top:1px solid #e5e7eb; margin:12px 0 0;"></div>
+
+            <div class="calcite-body">
+              <div class="calcite-apple-logo">${appleSvg(34)}</div>
+              <div class="calcite-heading">We've received your help request.</div>
+              <div class="calcite-sub">A member of our team will be in touch soon.</div>
+              <div class="calcite-meta-line">
+                <strong>Request:</strong> <span class="calcite-link">${em.ticketNum} – Re: ${scenario.subject}</span>
+              </div>
+              <div class="calcite-meta-line">
+                <strong>Received on:</strong> <span class="calcite-link">${em.receivedDate}</span>
+              </div>
+              <div class="calcite-brand-footer">
+                <span style="font-weight:700; font-size:14px; letter-spacing:-0.02em; color:#333336;">${appleSvg(15)}tv</span>
+                <span style="margin-left:2px;">Production Technology Support</span>
+              </div>
+              <div class="calcite-bottom-rule">
+                This email is a service from Application Support.
+              </div>
+            </div>
+          </div>
+          `;
+        }
+
+        if (em.zdThreadItem) {
+          const avatarHtml = em.isPlaceholderAvatar
+            ? `<div style="width:30px; height:30px; border-radius:4px; background:#e5e7eb; color:#ffffff; display:grid; place-items:center; flex-shrink:0; margin-top:2px;">
+                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+               </div>`
+            : `<div style="width:30px; height:30px; border-radius:50%; background:${em.color}; color:#ffffff; display:grid; place-items:center; font-size:11.5px; font-weight:700; flex-shrink:0; margin-top:2px;">${em.initials}</div>`;
+          const formattedBody = em.body.replace("tv", `${appleSvg(11)}<strong style="font-weight:700;">tv</strong>`);
+          return `
+          <div class="am-msg" style="padding:18px 20px;">
+            <div style="display:flex; align-items:flex-start; gap:12px;">
+              ${avatarHtml}
+              <div style="flex:1;">
+                <div style="font-size:13px; font-weight:650; color:#111827; line-height:1.3;">${em.from}</div>
+                <div style="font-size:11.5px; color:#9ca3af; margin-bottom:14px;">${em.time}</div>
+                <div class="am-body" style="padding-left:0;">${formattedBody}</div>
+              </div>
+            </div>
+          </div>
+          `;
+        }
+
+        const toLine = em.system || em.from.includes("Support")
+          ? scenario.requester.email
+          : targetAddr;
+        const avatarBg = em.system ? "#03363d" : (em.from === scenario.requester.name ? "#8e8e93" : em.color);
+        return `
+        <div class="am-msg ${em.system ? "from-system" : ""} ${em.latest ? "latest" : ""}">
+          <div class="am-head">
+            <div class="am-sender-row">
+              <div class="am-avatar" style="background:${avatarBg};">${em.initials}</div>
+              <div>
+                <div class="am-sender-name">${em.from}</div>
+                <div class="am-subject-line">${scenario.subject}</div>
+                <div class="am-to-line">To: ${toLine}</div>
+              </div>
+            </div>
+            <div class="am-meta-right">
+              <span class="am-mailbox">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+                Inbox - Mail@Apple
+              </span>
+              <span>${em.time}</span>
+            </div>
+          </div>
+
+          <div class="am-divider-wrap">
+            <div class="am-mini-actions" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+              <svg viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+              <svg viewBox="0 0 24 24"><polyline points="7 14 2 9 7 4"/><polyline points="12 14 7 9 12 4"/><path d="M22 20v-7a4 4 0 0 0-4-4H7"/></svg>
+              <svg viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+            </div>
+          </div>
+
+          <div class="am-body">${em.body}</div>
+          ${em.callout ? `<div class="email-callout">💡 ${em.callout}</div>` : ""}
+        </div>
+      `;
+      }).join("");
+
+      if (step.composeReply) {
+        const cr = step.composeReply;
+        const quotedHtml = step.emails.slice(1).map(em => {
+          const formattedBody = em.body.replace("tv", `${appleSvg(11)}<strong style="font-weight:700;">tv</strong>`);
+          return `
+            <div style="border-top:1px solid #e5e7eb; padding:14px 0; display:flex; align-items:flex-start; gap:10px;">
+              <div style="width:28px; height:28px; border-radius:4px; background:#e5e7eb; color:#fff; display:grid; place-items:center; flex-shrink:0;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+              </div>
+              <div style="flex:1;">
+                <div style="font-size:12.5px; font-weight:650; color:#111827;">${em.from}</div>
+                <div style="font-size:11px; color:#9ca3af; margin-bottom:10px;">${em.time}</div>
+                <div class="am-body" style="padding-left:0; font-size:12.5px;">${formattedBody}</div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        userPanel.innerHTML = `
+          <div class="apple-mail-win" style="border-color:#3a3a3d;">
+            <div style="background:#2b2b2d; color:#d1d5db; padding:8px 12px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #3a3a3d; font-size:12px;">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div class="am-lights">
+                  <span class="am-light" style="background:#ff5f57;"></span>
+                  <span class="am-light" style="background:#febc2e;"></span>
+                  <span class="am-light" style="background:#28c840;"></span>
+                </div>
+                <span title="Send" style="color:#9ca3af;">➤</span>
+                <span style="color:#9ca3af;">⌄</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:12px; color:#9ca3af; font-size:12px;">
+                <span>↩</span><span>📎</span><span>Aa</span><span>☺</span>
+              </div>
+            </div>
+
+            <div style="background:#262628; color:#e5e7eb; font-size:12px; padding:0 14px;">
+              <div style="padding:7px 0; border-bottom:1px solid #3a3a3d; display:flex; align-items:center; gap:8px;">
+                <span style="color:#9ca3af; width:52px;">To:</span>
+                <span style="background:#7f1d1d; color:#fecaca; padding:2px 8px; border-radius:4px; font-size:11.5px; display:inline-flex; align-items:center; gap:4px;">${appleSvg(10)} ${cr.to} ▾</span>
+              </div>
+              <div style="padding:6px 0; border-bottom:1px solid #3a3a3d; display:flex; align-items:center; gap:8px;">
+                <span style="color:#9ca3af; width:52px;">Cc:</span>
+              </div>
+              <div style="padding:6px 0; border-bottom:1px solid #3a3a3d; display:flex; align-items:center; gap:8px;">
+                <span style="color:#9ca3af; width:52px;">Bcc:</span>
+              </div>
+              <div style="padding:7px 0; border-bottom:1px solid #3a3a3d; display:flex; align-items:center; gap:8px;">
+                <span style="color:#9ca3af; width:52px;">Subject:</span>
+                <span style="color:#f3f4f6;">${cr.subject}</span>
+              </div>
+              <div style="padding:7px 0; display:flex; align-items:center; gap:8px;">
+                <span style="color:#9ca3af; width:52px;">From:</span>
+                <span style="color:#f3f4f6;">${cr.from}</span>
+              </div>
+            </div>
+
+            <div style="background:#ffffff; padding:16px 18px; flex:1; color:#111827;">
+              <div style="font-size:13px; margin-bottom:18px; line-height:1.5;">
+                ${cr.replyBody}
+                <div style="height:12px;"></div>
+                <span style="border-left:1.5px solid #2563eb; padding-left:2px;"></span>
+              </div>
+
+              ${cr.quoteHeader ? `
+              <div style="border-left:2px solid #5e7ce2; padding-left:10px; font-size:12px; color:#3b5bdb; margin-bottom:14px;">
+                ${cr.quoteHeader}
+              </div>
+              <div>${quotedHtml}</div>` : ""}
+            </div>
+          </div>
+        `;
+      } else {
+        userPanel.innerHTML = `
+        <div class="apple-mail-win">
+          <div class="am-toolbar">
+            <div class="am-toolbar-left">
+              <div class="am-lights">
+                <span class="am-light" style="background:#ff5f57;"></span>
+                <span class="am-light" style="background:#febc2e;"></span>
+                <span class="am-light" style="background:#28c840;"></span>
+              </div>
+              <span class="am-icon-btn" title="Archive"><svg viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg></span>
+              <span class="am-icon-btn" title="Delete"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></span>
+              <span class="am-icon-btn" title="Junk"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg></span>
+              <span class="am-icon-btn" title="Reply"><svg viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg></span>
+              <span class="am-icon-btn" title="Reply All"><svg viewBox="0 0 24 24"><polyline points="7 14 2 9 7 4"/><polyline points="12 14 7 9 12 4"/><path d="M22 20v-7a4 4 0 0 0-4-4H7"/></svg></span>
+              <span class="am-icon-btn" title="Forward"><svg viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg></span>
+            </div>
+            <div class="am-toolbar-right">
+              <span class="am-icon-btn" title="Print"><svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></span>
+              <span class="am-icon-btn" style="color:#2563eb;" title="Flag"><svg viewBox="0 0 24 24" fill="#2563eb"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></span>
+              <span class="am-icon-btn" title="Move"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>
+            </div>
+          </div>
+          <div class="am-thread">
+            ${step.emails.some(e => e.zdThreadItem) ? `
+            <div style="padding:14px 20px 16px; border-bottom:1px solid #e5e7eb; font-size:12.5px; color:#111827; line-height:1.5;">
+              <div style="margin-bottom:10px;">Your ticket #(${scenario.ticketId.replace("#", "")}) has been updated.</div>
+              <div>To add additional comments, please reply to this email.</div>
+            </div>` : ""}
+            ${emailsHtml}
+          </div>
+        </div>
+      `;
+      }
+
+      // Right Panel: Zendesk Workspace
+      if (step.agentDesc) {
+        agentSubdesc.textContent = step.agentDesc;
+        agentSubdesc.classList.remove("hidden");
+      } else {
+        agentSubdesc.classList.add("hidden");
+      }
+      if (step.zd.empty) {
+        zdPanel.innerHTML = `<div class="empty-state">${step.zd.empty.replace(/\n/g, "<br>")}</div>`;
+      } else if (step.zd.queueView) {
+        const q = step.zd;
+        const sortIcon = `<span style="color:#87929d; font-size:10px; margin-left:2px;">⇅</span>`;
+        zdPanel.innerHTML = `
+          <div class="zd-queue-wrap">
+            <div class="zd-queue-top">
+              <div class="zd-queue-title">${q.queueTitle}</div>
+              <div class="zd-queue-actions">
+                <span class="zd-q-btn">Actions <span style="font-size:10px;">▾</span></span>
+                <span class="zd-q-play">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
+                  Play
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <span class="zd-q-btn">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                Filter
+              </span>
+            </div>
+
+            <div class="zd-q-meta">
+              <strong>1 ticket</strong> Last updated just now
+            </div>
+
+            <div class="zd-q-table-wrap">
+              <table class="zd-q-table">
+                <thead>
+                  <tr>
+                    <th style="width:28px;"><span class="zd-q-checkbox"></span></th>
+                    <th>Ticket status</th>
+                    <th>Subject ${sortIcon}</th>
+                    <th>Requester ${sortIcon}</th>
+                    <th>Requested <span style="color:#68737d; font-size:10px;">▲</span></th>
+                    <th>Updated ${sortIcon}</th>
+                    <th>SLA ${sortIcon}</th>
+                    <th>Priority ${sortIcon}</th>
+                    <th style="width:20px;"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="zd-q-checkbox"></span></td>
+                    <td><span class="zd-q-status-new">${q.status}</span></td>
+                    <td>${q.subject}</td>
+                    <td>${q.requester}</td>
+                    <td>${q.requested}</td>
+                    <td>${q.updated}</td>
+                    <td><span class="zd-q-sla">${q.sla}</span></td>
+                    <td>${q.priority}</td>
+                    <td style="color:#68737d; text-align:right;">⋮</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (step.zd.agentWorkspace) {
+        const w = step.zd;
+        const chev = `<span style="color:#68737d; font-size:11px;">▾</span>`;
+        const statusBg = w.status === "Solved" ? "#68737d" : "#d93f4c";
+        const solvedHighlight = w.status === "Solved" ? "box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.35); border: 1px solid #16a34a;" : "";
+        zdPanel.innerHTML = `
+          <div class="zd-aw">
+            <div class="zd-aw-topbar">
+              <div class="zd-aw-tab">
+                <span style="color:#68737d;">${w.org}</span>
+                <span>${w.requester}</span>
+                <span class="zd-aw-open-pill" style="background:${statusBg}; ${solvedHighlight}">${w.status}</span>
+                <strong>Ticket ${w.ticketNum}</strong>
+              </div>
+            </div>
+
+            <div class="zd-aw-body">
+              <aside class="zd-aw-left">
+                <div>
+                  <div class="zd-aw-label-row"><span>Brand</span></div>
+                  <div class="zd-aw-select"><span>🏢 ${w.brand}</span>${chev}</div>
+                </div>
+                <div>
+                  <div class="zd-aw-label-row"><span>Requester</span></div>
+                  <div class="zd-aw-select"><span>👤 ${w.requester}</span>${chev}</div>
+                </div>
+                <div>
+                  <div class="zd-aw-label-row"><span>Assignee*</span><span class="zd-aw-link">take it</span></div>
+                  <div class="zd-aw-select"><span>👤 ${w.assignee}</span>${chev}</div>
+                </div>
+                <div>
+                  <div class="zd-aw-label-row"><span>Followers ⓘ</span><span class="zd-aw-link">follow</span></div>
+                  <div class="zd-aw-select">
+                    <span class="zd-aw-tag" style="background:#f0f2f4;">● ${w.follower} ×</span>
+                    ${chev}
+                  </div>
+                </div>
+                <div>
+                  <div class="zd-aw-label-row"><span>Form</span></div>
+                  <div class="zd-aw-select"><span>${w.form}</span>${chev}</div>
+                </div>
+                <div>
+                  <div class="zd-aw-label-row"><span>Tags</span></div>
+                  <div class="zd-aw-tags-box">
+                    ${w.tags.map(t => `<span class="zd-aw-tag">${t} ×</span>`).join("")}
+                  </div>
+                </div>
+                <div>
+                  <div class="zd-aw-label-row"><span>${w.categoryLabel}</span></div>
+                  <div class="zd-aw-select"><span>${w.categoryVal}</span>${chev}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; font-size:11.5px; color:#2f3941; padding:2px 0;">
+                  <span class="zd-q-checkbox"></span>
+                  <span>${w.checkboxLabel}</span>
+                </div>
+                <div>
+                  <div class="zd-aw-label-row"><span>${w.platformLabel}</span></div>
+                  <div class="zd-aw-select"><span>${w.platformVal}</span>${chev}</div>
+                </div>
+              </aside>
+
+              <div class="zd-aw-right">
+                <div class="zd-aw-conv-head">
+                  <div>
+                    <div style="font-size:14.5px; font-weight:650; color:#2f3941;">${w.subject}</div>
+                    <div style="font-size:11.5px; color:#68737d; margin-top:2px;">Via email</div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:14px; color:#68737d;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+                  </div>
+                </div>
+
+                <div class="zd-aw-stream">
+                  <div class="zd-aw-msg-inbound">
+                    <div class="zd-aw-msg-meta">To: ${appleSvg(10)} ${w.inboundTo} <span class="zd-aw-link" style="margin-left:4px;">Show more</span></div>
+                    <div>${w.inboundBody}</div>
+                    <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+                      <span class="zd-aw-tag" style="background:#ffffff; border:1px solid #d8dcde;">🖼 pass-preview-1.png</span>
+                      <span class="zd-aw-tag" style="background:#ffffff; border:1px solid #d8dcde;">🖼 pass-preview-2.png</span>
+                    </div>
+                  </div>
+
+                  <div class="zd-aw-msg-agent">
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                      <span style="width:24px; height:24px; border-radius:50%; background:#2f3941; color:#fff; display:grid; place-items:center; font-size:11px; font-weight:700;">JV</span>
+                      <div>
+                        <div style="font-weight:650; font-size:12px;">${w.agentName} <span style="font-weight:400; color:#68737d;">↩ · ${w.agentTime}</span></div>
+                        <div class="zd-aw-msg-meta" style="margin:0;">To: ${w.agentTo} <span class="zd-aw-link" style="margin-left:4px;">Show more</span></div>
+                      </div>
+                    </div>
+                    <div style="white-space:pre-line;">${w.agentBody}</div>
+                  </div>
+                  ${w.customerReplyBody ? `
+                  <div class="zd-aw-msg-inbound">
+                    <div class="zd-aw-msg-meta"><strong>${w.requester}</strong> · ${w.customerReplyTime} · To: ${appleSvg(10)} ${w.inboundTo}</div>
+                    <div>${w.customerReplyBody}</div>
+                  </div>` : ""}
+                  ${w.secondAgentBody ? `
+                  <div class="zd-aw-msg-agent">
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                      <span style="width:24px; height:24px; border-radius:50%; background:#2f3941; color:#fff; display:grid; place-items:center; font-size:11px; font-weight:700;">${w.secondAgentInitials || "JV"}</span>
+                      <div>
+                        <div style="font-weight:650; font-size:12px;">${w.secondAgentName || w.agentName} <span style="font-weight:400; color:#68737d;">↩ · ${w.secondAgentTime}</span></div>
+                        <div class="zd-aw-msg-meta" style="margin:0;">To: ${w.agentTo} <span class="zd-aw-link" style="margin-left:4px;">Show more</span></div>
+                      </div>
+                    </div>
+                    <div style="white-space:pre-line;">${w.secondAgentBody}</div>
+                  </div>` : ""}
+                  ${(w.extraThread || []).map(item => {
+                    if (item.type === "inbound") {
+                      return `
+                  <div class="zd-aw-msg-inbound">
+                    <div class="zd-aw-msg-meta"><strong>${item.name}</strong> · ${item.time} · To: ${appleSvg(10)} ${w.inboundTo}</div>
+                    <div>${item.body}</div>
+                  </div>`;
+                    }
+                    if (item.type === "internal") {
+                      return `
+                  <div style="padding:4px 0;">
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                      <span style="width:24px; height:24px; border-radius:50%; background:#2f3941; color:#fff; display:grid; place-items:center; font-size:11px; font-weight:700;">${item.initials || "BS"}</span>
+                      <div style="font-size:12px;">
+                        <strong style="font-weight:650;">${item.name}</strong>
+                        <span style="background:#f59e0b; color:#ffffff; font-size:10.5px; font-weight:650; padding:1px 6px; border-radius:3px; margin:0 4px;">Internal</span>
+                        <span style="color:#68737d;">· ${item.time}</span>
+                      </div>
+                    </div>
+                    <div style="background:#fff4e5; border:1px solid #f7d5a8; border-radius:6px; padding:10px 14px; margin-left:32px; font-size:12.5px;">
+                      <ul style="margin:0; padding-left:18px; line-height:1.55;">
+                        ${(item.bullets || []).map(b => `<li>${b}</li>`).join("")}
+                      </ul>
+                    </div>
+                  </div>`;
+                    }
+                    return `
+                  <div class="zd-aw-msg-agent">
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                      <span style="width:24px; height:24px; border-radius:50%; background:#2f3941; color:#fff; display:grid; place-items:center; font-size:11px; font-weight:700;">${item.initials || "BS"}</span>
+                      <div>
+                        <div style="font-weight:650; font-size:12px;">${item.name} <span style="font-weight:400; color:#68737d;">↩ · ${item.time}</span></div>
+                        <div class="zd-aw-msg-meta" style="margin:0;">To: ${w.agentTo} <span class="zd-aw-link" style="margin-left:4px;">Show more</span></div>
+                      </div>
+                    </div>
+                    <div style="white-space:pre-line;">${item.body}</div>
+                  </div>`;
+                  }).join("")}
+                </div>
+
+                <div class="zd-aw-composer" style="${w.internalComposer ? "background:#fff7e6; border-color:#8ab4f8;" : ""}">
+                  <div class="zd-aw-comp-head" style="${w.internalComposer ? "border-bottom-color:#f3e5cc;" : ""}">
+                    ${w.internalComposer
+                      ? `<span style="font-weight:600;">📝 Internal note ▾</span>`
+                      : `<span style="font-weight:600; ${w.highlightPublicReply ? "background:#dbeafe; color:#1d4ed8; padding:2px 8px; border-radius:4px; box-shadow:0 0 0 2px rgba(37,99,235,0.28);" : ""}">↩ Public reply ▾</span><span style="color:#d8dcde;">|</span><span style="color:#68737d;">${w.agentTo}</span>`
+                    }
+                  </div>
+                  <div class="zd-aw-comp-body">
+                    <span style="border-left:1.5px solid #2f3941; padding-left:2px;"></span>
+                    <span style="position:absolute; right:10px; bottom:8px; width:7px; height:7px; border-radius:50%; background:#15803d;"></span>
+                  </div>
+                  <div class="zd-aw-comp-foot">
+                    <span>✎</span><span>T</span><span>☺</span><span>📎</span><span>🔗</span><span>🎙</span>
+                  </div>
+                </div>
+
+                <div style="padding:8px 12px; border-top:1px solid #e9ebed; background:#ffffff; display:flex; align-items:center; justify-content:flex-end; gap:14px; font-size:12px;">
+                  <span style="color:#2f3941; font-weight:500; display:inline-flex; align-items:center; gap:4px;">Stay on ticket <span style="font-size:10px; color:#68737d;">▾</span></span>
+                  <span style="display:inline-flex; align-items:center; background:#3b4750; color:#ffffff; border-radius:4px; overflow:hidden; font-size:12px;">
+                    <span style="padding:6px 12px;">Submit as <strong style="font-weight:700;">${w.status}</strong></span>
+                    <span style="padding:6px 8px; border-left:1px solid rgba(255,255,255,0.2); font-size:10px;">▾</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const z = step.zd;
+        const eventsHtml = z.events.map(ev => `
+          <div class="zd-event ${ev.type}">
+            <div class="zd-event-head">
+              <span>${ev.title}</span>
+              <span style="color:var(--text-subtle); font-weight:500;">${ev.time}</span>
+            </div>
+            <div class="zd-event-body">${ev.body}</div>
+          </div>
+        `).join("");
+
+        zdPanel.innerHTML = `
+          <div class="zd-shell">
+            <aside class="zd-sidebar">
+              <div class="zd-field">
+                <label>Ticket Status</label>
+                <div><span class="pill ${z.statusClass}">${z.status}</span></div>
+              </div>
+              <div class="zd-field">
+                <label>Assignee</label>
+                <div class="zd-val">${z.assignee}</div>
+              </div>
+              <div class="zd-field">
+                <label>Group</label>
+                <div class="zd-val">${z.group}</div>
+              </div>
+              <div class="zd-field">
+                <label>Priority</label>
+                <div class="zd-val">${z.priority}</div>
+              </div>
+              <div class="zd-field">
+                <label>Applied Tags</label>
+                <div class="tag-list">${z.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+              </div>
+              <div class="sla-box">
+                <div style="font-size:10.5px; font-weight:700; color:var(--text-subtle); text-transform:uppercase; margin-bottom:2px;">SLA &amp; Metrics</div>
+                <div style="font-weight:600; color:var(--text);">${z.sla}</div>
+              </div>
+            </aside>
+
+            <div class="zd-main">
+              <div class="zd-ticket-top">
+                <div style="font-weight:650; font-size:14px;">${scenario.subject}</div>
+                <span class="zd-ticket-id">Ticket ${scenario.ticketId}</span>
+              </div>
+              <div class="zd-events">${eventsHtml}</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    window.goToStep = function(idx) {
+      currentStep = idx;
+      render();
+    };
+
+    prevBtn.addEventListener("click", () => {
+      if (currentStep > 0) { currentStep--; render(); }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      const len = SCENARIOS[currentScenarioKey].steps.length;
+      if (currentStep < len - 1) { currentStep++; render(); }
+    });
+
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    themeToggleBtn.addEventListener("click", () => {
+      const isDark = document.body.classList.toggle("dark");
+      themeToggleBtn.textContent = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
+    });
+
+    resetBtn.addEventListener("click", () => {
+      currentStep = 0;
+      render();
+    });
+
+    document.querySelectorAll(".segmented button[data-scenario]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".segmented button[data-scenario]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentScenarioKey = btn.dataset.scenario;
+        currentStep = 0;
+        render();
+      });
+    });
+
+    document.querySelectorAll("#viewToggle button[data-view]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#viewToggle button[data-view]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentView = btn.dataset.view;
+        applyView();
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") nextBtn.click();
+      if (e.key === "ArrowLeft") prevBtn.click();
+    });
+
+    render();
+  </script>
+</body>
+</html>
