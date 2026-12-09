@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zendesk Custom Form Onboarding Guide</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 32px 20px;
+    }
+
+    .page {
+      max-width: 1240px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 36px 44px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    }
+
+    header {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .apple-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: #000000;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+      max-width: 620px;
+    }
+
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-logo {
+      height: 53px;
+      width: auto;
+      display: block;
+    }
+
+    .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 24px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .card h3 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .card p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .example-layout {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 20px;
+    }
+
+    .screenshot-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    .screenshot-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .screenshot-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .highlight-box {
+      position: absolute;
+      top: 51%;
+      bottom: 2%;
+      left: 3%;
+      right: 3%;
+      border: 2.5px solid var(--accent);
+      background: rgba(2, 132, 199, 0.07);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    .highlight-label {
+      position: absolute;
+      top: -11px;
+      right: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);
+    }
+
+    .screenshot-caption {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .example-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    th {
+      text-align: left;
+      background: var(--bg);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 10px 12px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .pill-good {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .pill-warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .field-types {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .field-type-item {
+      border-left: 3px solid var(--accent);
+      padding: 8px 12px;
+      background: var(--bg);
+      border-radius: 0 6px 6px 0;
+    }
+
+    .field-type-item strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+
+    .field-type-item span {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .checklist {
+      background: var(--accent-soft);
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      padding: 18px 20px;
+    }
+
+    .checklist h2 {
+      margin-top: 0;
+      color: #0369a1;
+    }
+
+    .checklist ol {
+      padding-left: 20px;
+      font-size: 13.5px;
+      color: #0c4a6e;
+    }
+
+    .checklist li {
+      margin-bottom: 8px;
+    }
+
+    .checklist li:last-child {
+      margin-bottom: 0;
+    }
+
+    footer {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .page {
+        border: none;
+        box-shadow: none;
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="header-left">
+        <div class="apple-badge" aria-label="Apple Logo">
+          <svg width="24" height="29" viewBox="0 0 384 512" fill="currentColor"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
+        </div>
+        <div>
+          <div class="eyebrow">Application Support Program &mdash; Onboarding Documentation Process</div>
+          <h1>Leveraging Custom Zendesk Forms for Data &amp; Metrics</h1>
+          <p class="subtitle">
+            Every support ticket for your application will use a bespoke Zendesk form. Structured fields turn day-to-day support interactions into actionable reporting, routing, and product insights.
+          </p>
+        </div>
+      </div>
+      <div class="header-right">
+        <img class="header-logo" src=".enchante-attachments/pasted-7BDEB3B2-a3341660.png" alt="Zendesk Logo" />
+        <div class="badge">Reference Example: Apps Polaris</div>
+      </div>
+    </header>
+
+    <h2>1. Why Use a Custom Form?</h2>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Automated Reporting</h3>
+        <p>Build real-time dashboards for ticket volume, trends, and bottlenecks without manual tagging or spreadsheet exports.</p>
+      </div>
+      <div class="card">
+        <h3>Smart Routing &amp; SLAs</h3>
+        <p>Automatically assign tickets to the right team or apply priority SLAs based on structured field selections.</p>
+      </div>
+      <div class="card">
+        <h3>Root-Cause Insights</h3>
+        <p>Pinpoint which departments, workflows, or product areas generate the highest support demand.</p>
+      </div>
+    </div>
+
+    <h2>2. How the Example Form Unlocks Metrics</h2>
+    <p style="color: #dc2626; font-size: 13px; font-weight: 500; margin: -6px 0 14px;">
+      Note: the fields below are just examples but are not limited to what is shown here. Data fields can entirely be uniquely formatted to meet the needs of your application.
+    </p>
+    <div class="example-layout">
+      <div class="screenshot-card">
+        <div class="screenshot-wrap">
+          <img src=".enchante-attachments/pasted-BEB49517-d61064ad.png" alt="Zendesk Apps Polaris Form Example" />
+          <div class="highlight-box">
+            <span class="highlight-label">Bespoke Form Fields</span>
+          </div>
+        </div>
+        <div class="screenshot-caption">Live example: <strong>Apps Polaris</strong> ticket form</div>
+      </div>
+      <table>
+      <thead>
+        <tr>
+          <th>Field in Example</th>
+          <th>Field Type</th>
+          <th>What It Captures</th>
+          <th>Metrics &amp; Insights Unlocked</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Priority</strong></td>
+          <td><span class="pill pill-good">Dropdown</span></td>
+          <td>Urgency / impact level</td>
+          <td>SLA compliance, response &amp; resolution times by severity</td>
+        </tr>
+        <tr>
+          <td><strong>Tags</strong></td>
+          <td><span class="pill">Text / Auto</span></td>
+          <td>Keywords or labels</td>
+          <td>Ad-hoc grouping and cross-form trend tracking</td>
+        </tr>
+        <tr>
+          <td><strong>Department</strong></td>
+          <td><span class="pill pill-good">Dropdown</span></td>
+          <td>Submitting org or team</td>
+          <td>Support volume by business unit; identifies teams needing training</td>
+        </tr>
+        <tr>
+          <td><strong>Request Type</strong></td>
+          <td><span class="pill pill-good">Dropdown</span></td>
+          <td>Category (Bug, Access, How-To)</td>
+          <td>Top issue drivers; helps prioritize product fixes vs. documentation</td>
+        </tr>
+        <tr>
+          <td><strong>Request Initiated by</strong></td>
+          <td><span class="pill pill-warn">Text</span></td>
+          <td>Who raised the request</td>
+          <td>Tracks proxy/escalated requests vs. direct user submissions</td>
+        </tr>
+        <tr>
+          <td><strong>Request Medium</strong></td>
+          <td><span class="pill pill-good">Dropdown</span></td>
+          <td>Channel (Slack, Email, Web)</td>
+          <td>Channel adoption and where users prefer to get support</td>
+        </tr>
+        <tr>
+          <td><strong>Date Received</strong></td>
+          <td><span class="pill">Date</span></td>
+          <td>Original intake date</td>
+          <td>Accurate backlog aging and intake volume over time</td>
+        </tr>
+        <tr>
+          <td><strong>Expected Resolution</strong></td>
+          <td><span class="pill">Date</span></td>
+          <td>Target completion date</td>
+          <td>On-time delivery rate, SLA adherence, workload forecasting</td>
+        </tr>
+        <tr>
+          <td><strong>Is there a related JIRA?</strong></td>
+          <td><span class="pill pill-good">Checkbox</span></td>
+          <td>Engineering ticket flag</td>
+          <td>% of support tickets requiring engineering escalation</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h2>3. Available Field Types &amp; Data Sets</h2>
+    <div class="field-types">
+      <div class="field-type-item">
+        <strong>Dropdowns (Best for Metrics)</strong>
+        <span>Standardized options (e.g., Request Type, Environment). Ideal for charts, pie graphs, and automated routing—no typos or variations.</span>
+      </div>
+      <div class="field-type-item">
+        <strong>Checkboxes (Best for Yes/No Flags)</strong>
+        <span>Binary tracking (e.g., Escalated to Engineering?, VIP User?). Great for calculating percentages.</span>
+      </div>
+      <div class="field-type-item">
+        <strong>Date Fields (Best for Timelines)</strong>
+        <span>Tracks milestones (e.g., Date Received, Target Resolution) to measure turnaround time.</span>
+      </div>
+      <div class="field-type-item">
+        <strong>Text / Numeric Fields (Use Sparingly)</strong>
+        <span>Good for context (e.g., JIRA URL, Error Code, Affected Users), but free text cannot be easily aggregated into charts.</span>
+      </div>
+    </div>
+
+    <div class="checklist">
+      <h2>4. Ideas to Consider for Your Bespoke Form</h2>
+      <ol>
+        <li><strong>Categorization:</strong> Consider tracking 4–6 core <em>Request Types</em> (e.g., Bug, Access Request, Feature Request, Data Fix, How-To) if you want to see what drives support volume.</li>
+        <li><strong>Ownership &amp; Audience:</strong> You could include fields like <em>Department</em>, <em>Region</em>, or <em>User Role</em> to spot trends across teams.</li>
+        <li><strong>Engineering Escalation:</strong> A <em>Related JIRA</em> checkbox or ticket link field can be useful if you want to measure how often tickets require engineering support.</li>
+        <li><strong>Required vs. Optional:</strong> If you do include custom fields, keeping 2–4 high-value items <em>required</em> before solving a ticket helps maintain data quality without slowing down agents.</li>
+      </ol>
+    </div>
+
+    <footer>
+      <span>Application Support Program: Zendesk Forms</span>
+      <span>For any questions, contact <a href="mailto:jeff_wilson3@apple.com" style="color: var(--accent); text-decoration: none; font-weight: 600;">Jeff Wilson</a></span>
+    </footer>
+  </div>
+</body>
+</html>
